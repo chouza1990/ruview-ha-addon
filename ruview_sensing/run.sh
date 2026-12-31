@@ -1,5 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Optional local recording export, enabled by an explicit allowlist in /share.
+export_recordings() (
+  set -eu
+  umask 077
+  local source_dir="$1" export_dir="$2" file stage
+  [[ -d "$export_dir" && ! -L "$export_dir" ]] || return 0
+  [[ -f "$export_dir/request" && ! -L "$export_dir/request" ]] || return 0
+  [[ ! -e "$export_dir/files" && ! -L "$export_dir/files" ]] || return 0
+  stage="$(mktemp -d "$export_dir/.staging.XXXXXXXX")" || return 1
+  trap 'rm -f -- "$stage"/*.jsonl; rmdir -- "$stage" 2>/dev/null || true' EXIT
+  local copied=0
+  while IFS= read -r file || [[ -n "$file" ]]; do
+    [[ "$file" =~ ^train_[a-zA-Z0-9_-]+\.jsonl$ ]] || return 1
+    [[ -f "$source_dir/$file" && ! -L "$source_dir/$file" ]] || return 1
+    [[ ! -e "$stage/$file" ]] || return 1
+    cp -- "$source_dir/$file" "$stage/$file" || return 1
+    copied=$((copied + 1))
+    [[ "$copied" -le 10 ]] || return 1
+  done < "$export_dir/request"
+  [[ "$copied" -gt 0 ]] || return 1
+  mv -T -- "$stage" "$export_dir/files" || return 1
+  echo "[ruview-addon] Local recording export: $copied files"
+)
+export_recordings /data/recordings /share/ruview-export || echo '[ruview-addon] Local recording export failed' >&2
+
 OPTS=/data/options.json
 
 get_str()  { sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$OPTS" | head -n1; }

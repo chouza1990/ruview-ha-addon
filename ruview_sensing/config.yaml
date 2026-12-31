@@ -1,5 +1,5 @@
 name: RuView WiFi CSI sensing
-version: "0.9.6.3"
+version: "0.9.6.4"
 slug: ruview_sensing
 description: RuView (wifi-densepose) sensing server for ESP32-CSI presence
 url: https://github.com/ruvnet/RuView
@@ -10,6 +10,9 @@ startup: application
 boot: auto
 host_network: true
 init: false
+map:
+  - type: share
+    read_only: false
 options:
   udp_allow: "192.168.8.0/24"
   mqtt: true
