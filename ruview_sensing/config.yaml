@@ -1,5 +1,5 @@
 name: RuView WiFi CSI sensing
-version: "0.9.6.2"
+version: "0.9.6.3"
 slug: ruview_sensing
 description: RuView (wifi-densepose) sensing server for ESP32-CSI presence
 url: https://github.com/ruvnet/RuView
@@ -19,6 +19,7 @@ options:
   mqtt_username: ""
   mqtt_password: ""
   api_token: ""
+  allowed_hosts: "100.85.55.17:3000,100.85.55.17,100.85.55.17:3001,homeassistant:3000,homeassistant,homeassistant.tail75af71.ts.net,homeassistant.tail75af71.ts.net:3000,192.168.8.172:3000,192.168.8.172"
 schema:
   udp_allow: str
   mqtt: bool
@@ -28,3 +29,4 @@ schema:
   mqtt_username: str?
   mqtt_password: password?
   api_token: password?
+  allowed_hosts: str?

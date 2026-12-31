@@ -15,6 +15,11 @@ export RUVIEW_UDP_ALLOW="$UDP_ALLOW"
 export RUVIEW_DATA_DIR=/data
 export SENSING_BIND_ADDR=0.0.0.0
 
+ALLOWED_HOSTS="$(get_str allowed_hosts)"
+if [ -n "$ALLOWED_HOSTS" ]; then
+  export SENSING_ALLOWED_HOSTS="$ALLOWED_HOSTS"
+fi
+
 TOKEN="$(get_str api_token)"
 if [ -n "$TOKEN" ]; then
   export RUVIEW_API_TOKEN="$TOKEN"
