@@ -30,7 +30,7 @@ export_recordings /data/recordings /share/ruview-export || echo '[ruview-addon] 
 prune_recordings() (
   set -eu
   dir=/data/recordings
-  limit=$((200 * 1024 * 1024))
+  limit=$((600 * 1024 * 1024))
   [ -d "$dir" ] || return 0
   for f in "$dir"/*.jsonl; do
     [ -f "$f" ] || continue
