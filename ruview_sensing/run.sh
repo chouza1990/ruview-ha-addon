@@ -44,6 +44,32 @@ prune_recordings() (
 )
 prune_recordings || echo '[ruview-addon] prune_recordings failed' >&2
 
+# Opt-in purge: /share/ruview-purge.txt lists recording ids (or '*' for all); deleted at start.
+purge_recordings() (
+  set -eu
+  ctl=/share/ruview-purge.txt
+  dir=/data/recordings
+  [ -f "$ctl" ] && [ ! -L "$ctl" ] || return 0
+  [ -d "$dir" ] || return 0
+  while IFS= read -r name || [ -n "$name" ]; do
+    [ -n "$name" ] || continue
+    if [ "$name" = "*" ]; then
+      rm -f -- "$dir"/*.jsonl || true
+      echo "[ruview-addon] purged ALL recordings"
+      continue
+    fi
+    case "$name" in
+      *[!A-Za-z0-9_-]*) echo "[ruview-addon] purge: invalid name $name" >&2; continue ;;
+    esac
+    if [ -f "$dir/$name.jsonl" ]; then
+      rm -f -- "$dir/$name.jsonl"
+      echo "[ruview-addon] purged $name"
+    fi
+  done < "$ctl"
+  rm -f -- "$ctl"
+)
+purge_recordings || echo '[ruview-addon] purge_recordings failed' >&2
+
 OPTS=/data/options.json
 
 get_str()  { sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$OPTS" | head -n1; }
