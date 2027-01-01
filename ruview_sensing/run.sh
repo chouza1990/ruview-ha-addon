@@ -113,4 +113,16 @@ if [ "$MQTT" = "true" ]; then
 fi
 
 echo "[ruview-addon] udp_allow=$UDP_ALLOW mqtt=${MQTT:-false} data=/data unauth=${RUVIEW_ALLOW_UNAUTHENTICATED:-0}"
+
+# Optional subcarrier filter: /share/ruview-udp-keep contains the only subcarrier
+# count to pass (64 or 128); the extender alternates two frame shapes.
+KEEP=""
+if [ -f /share/ruview-udp-keep ] && [ ! -L /share/ruview-udp-keep ]; then
+  KEEP=$(head -n1 /share/ruview-udp-keep 2>/dev/null | tr -dc '0-9')
+fi
+if [ -n "$KEEP" ] && [ "$KEEP" != "0" ] && [ -x /usr/local/bin/udpfilter ]; then
+  /usr/local/bin/udpfilter 5005 127.0.0.1:5006 "$KEEP" &
+  echo "[ruview-addon] udpfilter: keep only ${KEEP}-subcarrier frames, server UDP 5006"
+  exec /app/docker-entrypoint.sh --udp-port 5006
+fi
 exec /app/docker-entrypoint.sh
