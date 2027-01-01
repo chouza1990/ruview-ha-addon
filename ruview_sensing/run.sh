@@ -25,6 +25,25 @@ export_recordings() (
 )
 export_recordings /data/recordings /share/ruview-export || echo '[ruview-addon] Local recording export failed' >&2
 
+# Guard: oversized recordings make startup die while scanning /data/recordings.
+# Keep small ones, move anything over ~200 MB out of the way.
+prune_recordings() (
+  set -eu
+  dir=/data/recordings
+  limit=$((200 * 1024 * 1024))
+  [ -d "$dir" ] || return 0
+  for f in "$dir"/*.jsonl; do
+    [ -f "$f" ] || continue
+    size=$(stat -c %s -- "$f" 2>/dev/null || echo 0)
+    if [ "$size" -gt "$limit" ]; then
+      base=$(basename -- "$f")
+      rm -f -- "$f" || true
+      echo "[ruview-addon] dropped oversized recording $base ($size bytes)"
+    fi
+  done
+)
+prune_recordings || echo '[ruview-addon] prune_recordings failed' >&2
+
 OPTS=/data/options.json
 
 get_str()  { sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$OPTS" | head -n1; }
